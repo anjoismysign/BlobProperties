@@ -13,6 +13,9 @@ public class PropertiesManagerDirector extends GenericManagerDirector<BlobProper
     public PropertiesManagerDirector(BlobProperties blobPlugin) {
         super(blobPlugin);
         registerBlobInventory("PublicPropertyBuy", "PublicPropertyHome");
+        // its own file: BlobLib only merges new values into messages that already exist
+        // in the server's lang file, so new messages need a file the server doesn't have yet
+        registerBlobMessage("music");
         legacyFileManager = new LegacyFileManager(this);
         addManager("ItemStackManager", new ItemStackManager(this));
         addManager("ConfigManager", new ConfigManager(this));
@@ -25,6 +28,10 @@ public class PropertiesManagerDirector extends GenericManagerDirector<BlobProper
     public void reload() {
         getListenerManager().reload();
         getPlugin().getPropertyManager().reload();
+        var jukebox = getPlugin().getJukebox();
+        if (jukebox != null) {
+            jukebox.reload();
+        }
     }
 
     public final InternalPartyManager getPublicPartyManager() {

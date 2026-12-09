@@ -21,6 +21,10 @@ public class ConfigManager extends PropertiesManager {
 
     private final String outsideFallback;
 
+    private final int musicDistance;
+
+    private final String musicSoundCategory;
+
     public ConfigManager(PropertiesManagerDirector director) {
         super(director);
         BlobPlugin main = getPlugin();
@@ -51,6 +55,8 @@ public class ConfigManager extends PropertiesManager {
                 break;
         }
         this.outsideFallback = config.getString("Options.outsideFallback", "spawn");
+        this.musicDistance = Math.max(1, config.getInt("Options.Music.Distance", 16));
+        this.musicSoundCategory = config.getString("Options.Music.SoundCategory", "RECORDS");
     }
 
     public String format(double amount) {
@@ -67,5 +73,19 @@ public class ConfigManager extends PropertiesManager {
 
     public String getOutsideFallback() {
         return outsideFallback;
+    }
+
+    /**
+     * @return how far, in blocks, the property's music can be heard from its source
+     */
+    public int getMusicDistance() {
+        return musicDistance;
+    }
+
+    /**
+     * @return the NoteBlockAPI SoundCategory name the property's music plays in
+     */
+    public String getMusicSoundCategory() {
+        return musicSoundCategory;
     }
 }

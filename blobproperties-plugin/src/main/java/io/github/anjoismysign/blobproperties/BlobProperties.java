@@ -13,6 +13,8 @@ import io.github.anjoismysign.blobproperties.director.PropertyShardManager;
 import io.github.anjoismysign.blobproperties.entity.InternalProperty;
 import io.github.anjoismysign.blobproperties.entity.InternalPropertyType;
 import io.github.anjoismysign.blobproperties.entity.ProprietorProfile;
+import io.github.anjoismysign.blobproperties.music.Jukebox;
+import io.github.anjoismysign.blobproperties.music.JukeboxFactory;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -31,6 +33,8 @@ public class BlobProperties
     private BlobPropertiesInternalAPI api;
 
     private ChunkedAccountCruder<ProprietorProfile> accountCruder;
+
+    private @Nullable Jukebox jukebox;
 
     private final PropertyShardManager shardManager = new PropertyShardManager();
 
@@ -56,6 +60,7 @@ public class BlobProperties
                             true));
         }
         this.api = new BlobPropertiesInternalAPI(director);
+        this.jukebox = JukeboxFactory.create(this);
         Bukkit.getScheduler().runTask(this, ()->{
            accountCruder = new ChunkedAccountCruder<>(this, ProprietorProfile.class);
         });
@@ -63,6 +68,10 @@ public class BlobProperties
 
     @Override
     public void onDisable(){
+        // remember where the music was before the profiles are saved
+        if (jukebox != null) {
+            jukebox.shutdown();
+        }
         super.onDisable();
         // null if the plugin got disabled before the scheduled task in onEnable ran
         if (accountCruder != null) {
@@ -74,6 +83,23 @@ public class BlobProperties
     @NotNull
     public PropertiesManagerDirector getManagerDirector() {
         return director;
+    }
+
+    /**
+     * @return the jukebox, null if NoteBlockAPI isn't enabled
+     */
+    @Nullable
+    public Jukebox getJukebox() {
+        return jukebox;
+    }
+
+    /**
+     * Updates who hears whose music on the next tick. Does nothing without NoteBlockAPI.
+     */
+    public void refreshMusic() {
+        if (jukebox != null) {
+            jukebox.refreshSoon();
+        }
     }
 
     public BlobPropertiesInternalAPI getApi() {

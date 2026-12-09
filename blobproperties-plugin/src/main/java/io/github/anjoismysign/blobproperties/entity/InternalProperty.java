@@ -126,6 +126,30 @@ public interface InternalProperty extends Property {
         return BlobLibTranslatableAPI.getInstance().getTranslatablePositionable(reference, locale);
     }
 
+    @Nullable
+    default TranslatablePositionable getMusic(@NotNull String locale) {
+        String reference = identifier() + "_music";
+        return BlobLibTranslatableAPI.getInstance().getTranslatablePositionable(reference, locale);
+    }
+
+    /**
+     * Where the property's music plays from, the '{identifier}_music' TranslatablePositionable.
+     *
+     * @return the location, null if the property doesn't allow music
+     */
+    @Nullable
+    default Location getMusicSource() {
+        @Nullable TranslatablePositionable music = getMusic("en_us");
+        if (music == null) {
+            return null;
+        }
+        Location location = music.get().toLocation();
+        if (location.getWorld() == null) {
+            location = music.get().toLocation(getWorld());
+        }
+        return location;
+    }
+
     default boolean placeOutside(@NotNull Player player,
                                  @Nullable Location location) {
         if (location == null){

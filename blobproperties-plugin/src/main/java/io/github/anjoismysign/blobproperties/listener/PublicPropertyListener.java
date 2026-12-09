@@ -282,6 +282,7 @@ public class PublicPropertyListener extends ProprietorListener {
         if (proprietor == null) {
             return;
         }
+        stopMusic(proprietor);
         @Nullable InternalParty party = proprietor.getCurrentlyAttending();
         if (party == null) {
             return;
@@ -317,6 +318,7 @@ public class PublicPropertyListener extends ProprietorListener {
             online.hidePlayer(getPlugin(), player);
             player.hidePlayer(getPlugin(), online);
         });
+        stopMusic(previous);
         @Nullable InternalParty party = previous.getCurrentlyAttending();
         if (party == null) {
             return;
@@ -326,6 +328,20 @@ public class PublicPropertyListener extends ProprietorListener {
         } else {
             kickSavedGuest(party, previous, player);
         }
+    }
+
+    /**
+     * Stops the music hosted by a profile that's about to be saved, remembering where it was.
+     * Guests listening to it go on with nothing, and they are placed outside anyway.
+     */
+    private void stopMusic(@NotNull ProprietorProfile proprietor) {
+        var jukebox = getPlugin().getJukebox();
+        if (jukebox == null) {
+            return;
+        }
+        proprietor.markUnloading();
+        jukebox.stop(proprietor);
+        jukebox.refreshSoon();
     }
 
     /**

@@ -54,6 +54,8 @@ public enum BlobPropertiesCommand {
             director.getListenerManager().getPublicPropertyHome().open(player);
         });
 
+        MusicCommand.setup(COMMAND.child("music"));
+
         Command partyCommand = COMMAND.child("party");
         Command partyLeave = partyCommand.child("leave");
         Command partyDisband = partyCommand.child("disband");

@@ -1,0 +1,61 @@
+Music:
+  Now-Playing:
+    Actionbar: '&7Now playing &f%song%'
+  Unavailable:
+    Chat: '&c&lERROR: &7Music is not available on this server'
+    BlobSound: System.Alert
+  Not-Allowed:
+    Chat: '&c&lERROR: &7This property does not allow music'
+    BlobSound: System.Alert
+  Not-Host:
+    Chat: '&c&lERROR: &7Only the owner hosting this place can control the music'
+    BlobSound: System.Alert
+  No-Playlist:
+    Chat: '&c&lERROR: &7Choose a playlist first: &f/properties music play <playlist>'
+    BlobSound: System.Alert
+  Playlist-Empty:
+    Chat: '&c&lERROR: &7Playlist &f%playlist% &7has no songs'
+    BlobSound: System.Alert
+  Playlist-Not-Found:
+    Chat: '&c&lERROR: &7You have no playlist named &f%playlist%'
+    BlobSound: System.Alert
+  Playlist-Already-Exists:
+    Chat: '&c&lERROR: &7You already have a playlist named &f%playlist%'
+    BlobSound: System.Alert
+  Invalid-Name:
+    Chat: '&c&lERROR: &7Playlist names can only have letters, numbers, - and _'
+    BlobSound: System.Alert
+  Playlist-Created:
+    Chat: '&a&lCREATED: &7Playlist &f%playlist%'
+  Playlist-Deleted:
+    Chat: '&c&lDELETED: &7Playlist &f%playlist%'
+  Song-Not-Found:
+    Chat: '&c&lERROR: &7There is no song named &f%song%'
+    BlobSound: System.Alert
+  Song-Added:
+    Chat: '&a&lADDED: &f%song% &7to &f%playlist%'
+  Song-Already-Added:
+    Chat: '&c&lERROR: &f%song% &7is already in &f%playlist%'
+    BlobSound: System.Alert
+  Song-Removed:
+    Chat: '&c&lREMOVED: &f%song% &7from &f%playlist%'
+  Song-Not-In-Playlist:
+    Chat: '&c&lERROR: &f%song% &7is not in &f%playlist%'
+    BlobSound: System.Alert
+  Playing:
+    Chat: '&a&lMUSIC: &7Playing &f%playlist%'
+  Stopped:
+    Chat: '&c&lMUSIC: &7Music stopped'
+  Not-Playing:
+    Chat: '&c&lERROR: &7No music is playing'
+    BlobSound: System.Alert
+  Shuffle-On:
+    Chat: '&a&lMUSIC: &7Shuffle on'
+  Shuffle-Off:
+    Chat: '&c&lMUSIC: &7Shuffle off'
+  Playlists:
+    Chat: '&7Your playlists: &f%playlists%'
+  Playlist-Songs:
+    Chat: '&7%playlist%: &f%songs%'
+  Songs:
+    Chat: '&7Available songs: &f%songs%'

@@ -3,25 +3,15 @@ package io.github.anjoismysign.blobproperties.entity;
 import io.github.anjoismysign.bloblib.utility.ItemStackUtil;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class ContainerOwner {
     private Map<String, ItemStack[]> containers;
 
-    public static ContainerOwner fromSerialized(List<String> serialized) {
+    public static ContainerOwner fromSerialized(Map<String, String> serialized) {
         ContainerOwner owner = new ContainerOwner();
-        serialized.forEach(s -> {
-            String[] split = s.split(";;");
-            if (split.length == 2) {
-                String id = split[0];
-                String serial = split[1];
-                ItemStack[] items = ItemStackUtil.itemStackArrayFromBase64(serial);
-                owner.writeContent(id, items);
-            }
-        });
+        serialized.forEach((id, serial) -> owner.writeContent(id, ItemStackUtil.itemStackArrayFromBase64(serial)));
         return owner;
     }
 
@@ -49,12 +39,9 @@ public class ContainerOwner {
         return containers.get(id);
     }
 
-    public List<String> serialize() {
-        List<String> serialized = new ArrayList<>();
-        containers.forEach((key, itemStacks) -> {
-            String serial = ItemStackUtil.itemStackArrayToBase64(itemStacks);
-            serialized.add(key + ";;" + serial);
-        });
+    public Map<String, String> serialize() {
+        Map<String, String> serialized = new HashMap<>();
+        containers.forEach((key, itemStacks) -> serialized.put(key, ItemStackUtil.itemStackArrayToBase64(itemStacks)));
         return serialized;
     }
 }

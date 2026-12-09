@@ -4,8 +4,6 @@ import io.github.anjoismysign.bloblib.api.BlobLibEconomyAPI;
 import io.github.anjoismysign.bloblib.api.BlobLibInventoryAPI;
 import io.github.anjoismysign.bloblib.api.BlobLibMessageAPI;
 import io.github.anjoismysign.bloblib.api.BlobLibSoundAPI;
-import io.github.anjoismysign.bloblib.inventory.BlobInventory;
-import io.github.anjoismysign.bloblib.inventory.BlobInventoryTracker;
 import io.github.anjoismysign.bloblib.inventory.InventoryDataRegistry;
 import io.github.anjoismysign.bloblib.message.BlobSound;
 import io.github.anjoismysign.bloblib.middleman.itemstack.ItemStackModder;
@@ -16,26 +14,20 @@ import io.github.anjoismysign.blobproperties.entity.InternalProperty;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 public class PublicPropertyHome extends PropertiesInventoryHandler {
     private final String registryKey;
-    private final Map<String, BlobInventoryTracker> trackers;
     private final BlobLibInventoryAPI inventoryAPI;
 
     public PublicPropertyHome(PropertiesManagerDirector director) {
         super(director);
         Bukkit.getPluginManager().registerEvents(this, getPlugin());
         registryKey = "PublicPropertyHome";
-        trackers = new HashMap<>();
         inventoryAPI = BlobLibInventoryAPI.getInstance();
         reload();
     }
@@ -117,19 +109,7 @@ public class PublicPropertyHome extends PropertiesInventoryHandler {
     }
 
     public void open(@NotNull Player player) {
-        BlobInventoryTracker tracker = trackers.get(player.getName());
-        if (tracker == null) {
-            tracker = BlobLibInventoryAPI.getInstance()
-                    .trackInventory(player, registryKey);
-            trackers.put(player.getName(), tracker);
-        }
-        BlobInventory inventory = Objects.requireNonNull(tracker).getInventory();
-        inventory.open(player);
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        trackers.remove(event.getPlayer().getName());
+        BlobLibInventoryAPI.getInstance().trackInventory(player, registryKey).getInventory().open(player);
     }
 
     private BlobSound clickSound() {

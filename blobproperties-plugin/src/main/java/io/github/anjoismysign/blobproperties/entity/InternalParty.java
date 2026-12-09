@@ -105,6 +105,7 @@ public class InternalParty implements Party {
         inside.clear();
         allowed.clear();
         partyManager().removeParty(this);
+        refreshMusic();
     }
 
     /**
@@ -149,9 +150,11 @@ public class InternalParty implements Party {
         if (leaveSession) {
             // skip messages and visibility updates, but never keep an offline uuid inside
             inside.remove(oldPlayer.getUniqueId());
+            refreshMusic();
             return;
         }
         removeParticipant(oldPlayer);
+        refreshMusic();
     }
 
     private void removeParticipant(Player oldPlayer) {
@@ -174,6 +177,7 @@ public class InternalParty implements Party {
             return;
         }
         inside.add(newParticipant.getAddress());
+        refreshMusic();
         Bukkit.getOnlinePlayers().forEach(online -> online.hidePlayer(BlobProperties.getInstance(), newParticipantPlayer));
         forEachInside(currentParticipant -> {
             if (currentParticipant.getName().equals(newParticipantPlayer.getName()))
@@ -220,6 +224,21 @@ public class InternalParty implements Party {
     @NotNull
     public Property getProperty() {
         return property;
+    }
+
+    /**
+     * @param uuid the player's UUID
+     * @return true if the player is inside this party's property, in this party's session
+     */
+    public boolean isInside(@NotNull UUID uuid) {
+        return inside.contains(uuid);
+    }
+
+    /**
+     * Updates who hears whose music once this party's session changed.
+     */
+    private static void refreshMusic() {
+        BlobProperties.getInstance().refreshMusic();
     }
 
     @Override
@@ -381,6 +400,7 @@ public class InternalParty implements Party {
         unallow(guest);
         guest.setCurrentlyAttending(null);
         inside.remove(guest.getAddress());
+        refreshMusic();
         BlobLibMessageAPI messageAPI = BlobLibMessageAPI.getInstance();
         forEachAllowed(allowed -> messageAPI
                 .getMessage("BlobProprietor.Other-Leaving", allowed)

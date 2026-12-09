@@ -2,3 +2,10 @@ Options:
   numberFormat: VAULT
   PendingInvitesExpiration: 60
   outsideFallback: spawn
+  # Needs NoteBlockAPI. Songs are the .nbs files inside the 'songs' folder.
+  # A property only allows music if a '<identifier>_music' TranslatablePositionable exists.
+  Music:
+    # how far, in blocks, the music is heard from its source
+    Distance: 16
+    # NoteBlockAPI SoundCategory: MASTER, MUSIC, RECORDS, WEATHER, BLOCKS, HOSTILE, NEUTRAL, PLAYERS, AMBIENT, VOICE
+    SoundCategory: RECORDS

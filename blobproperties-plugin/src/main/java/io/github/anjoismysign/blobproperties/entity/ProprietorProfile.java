@@ -12,6 +12,9 @@ import io.github.anjoismysign.blobproperties.api.SerializableProprietor;
 import io.github.anjoismysign.blobproperties.event.ProprietorJoinSessionEvent;
 import io.github.anjoismysign.blobproperties.event.ProprietorStepInEvent;
 import io.github.anjoismysign.blobproperties.event.ProprietorStepOutEvent;
+import io.github.anjoismysign.blobproperties.music.Jukebox;
+import io.github.anjoismysign.blobproperties.music.PropertyMusicState;
+import io.github.anjoismysign.blobproperties.music.PropertyPlaylist;
 import io.github.anjoismysign.psa.PostLoadable;
 import io.github.anjoismysign.psa.PreUpdatable;
 import io.github.anjoismysign.psa.crud.Crudable;
@@ -23,10 +26,8 @@ import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -35,7 +36,10 @@ import java.util.UUID;
 public class ProprietorProfile implements Crudable, SerializableProprietor, PlayerDecoratorAware, PostLoadable, PreUpdatable {
     private final @NotNull String identification;
     private final @NotNull PropertyOwner propertyOwner;
-    private @NotNull List<String> serialContainerOwner;
+    /**
+     * Container identifier to its Base64 contents
+     */
+    private @NotNull Map<String, String> containers;
     private transient @NotNull ContainerOwner containerOwner;
     private transient @NotNull Set<String> pendingInvites;
     private transient @NotNull Map<String, BukkitTask> inviteExpirations;
@@ -47,20 +51,39 @@ public class ProprietorProfile implements Crudable, SerializableProprietor, Play
      */
     private @Nullable PropertyReference pendingEjection;
     private transient @Nullable InternalParty currentlyAttending;
+    /**
+     * Custom playlists by name
+     */
+    private @NotNull Map<String, PropertyPlaylist> playlists;
+    /**
+     * Music state of each owned property, by {@link #musicKey(Property)}
+     */
+    private @NotNull Map<String, PropertyMusicState> music;
+    /**
+     * Set once this profile is being saved and unloaded (quit or profile switch),
+     * so it no longer hosts music.
+     */
+    private transient boolean unloading;
 
     private transient PlayerDecorator playerDecorator;
     private transient BlobProperties plugin;
 
     public ProprietorProfile(@NotNull String identification) {
-        this.serialContainerOwner = new ArrayList<>();
+        this.containers = new HashMap<>();
         this.identification = identification;
         this.propertyOwner = new PropertyOwner(new HashMap<>());
+        this.playlists = new HashMap<>();
+        this.music = new HashMap<>();
         onPostLoad();
     }
 
     @Override
     public void onPreUpdate() {
-        serialContainerOwner = containerOwner.serialize();
+        containers = containerOwner.serialize();
+        @Nullable Jukebox jukebox = plugin.getJukebox();
+        if (jukebox != null) {
+            jukebox.remember(this);
+        }
     }
 
     @Override
@@ -120,7 +143,14 @@ public class ProprietorProfile implements Crudable, SerializableProprietor, Play
     public void onPostLoad() {
         this.pendingInvites = new HashSet<>();
         this.inviteExpirations = new HashMap<>();
-        this.containerOwner = ContainerOwner.fromSerialized(serialContainerOwner);
+        this.containerOwner = ContainerOwner.fromSerialized(containers);
+        // profiles saved before music existed
+        if (playlists == null) {
+            playlists = new HashMap<>();
+        }
+        if (music == null) {
+            music = new HashMap<>();
+        }
         this.plugin = BlobProperties.getInstance();
     }
 
@@ -239,6 +269,64 @@ public class ProprietorProfile implements Crudable, SerializableProprietor, Play
 
     public void removeProperty(Property property) {
         propertyOwner.getProperties(property.getMeta().type()).remove(property.identifier());
+        music.remove(musicKey(property));
+    }
+
+    public boolean isUnloading() {
+        return unloading;
+    }
+
+    public void markUnloading() {
+        this.unloading = true;
+    }
+
+    @NotNull
+    public static String musicKey(@NotNull Property property) {
+        return property.getMeta().typeName() + ":" + property.identifier();
+    }
+
+    @NotNull
+    public Map<String, PropertyPlaylist> getPlaylists() {
+        return playlists;
+    }
+
+    @Nullable
+    public PropertyPlaylist getPlaylist(@NotNull String name) {
+        return playlists.get(name);
+    }
+
+    /**
+     * @return the property's music state, null if music was never set up there
+     */
+    @Nullable
+    public PropertyMusicState getMusicState(@NotNull Property property) {
+        return music.get(musicKey(property));
+    }
+
+    @NotNull
+    public PropertyMusicState getOrCreateMusicState(@NotNull Property property) {
+        return music.computeIfAbsent(musicKey(property), key -> new PropertyMusicState());
+    }
+
+    /**
+     * Deletes a playlist, turning off the music of the properties that were playing it.
+     *
+     * @return the properties' music keys that were using it
+     */
+    @NotNull
+    public Set<String> deletePlaylist(@NotNull String name) {
+        Set<String> affected = new HashSet<>();
+        if (playlists.remove(name) == null) {
+            return affected;
+        }
+        music.forEach((key, state) -> {
+            if (name.equals(state.getPlaylist())) {
+                state.select(null);
+                state.setPlaying(false);
+                affected.add(key);
+            }
+        });
+        return affected;
     }
 
     public Set<Property> getProperties() {
